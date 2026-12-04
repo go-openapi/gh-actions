@@ -1,0 +1,74 @@
+# SPDX-FileCopyrightText: Copyright 2015-2025 go-swagger maintainers
+# SPDX-License-Identifier: Apache-2.0
+#
+
+name: setup-go-work
+description: |
+  Sets up the go.work file of a go mono-repo.
+
+  A mono-repo declares its modules in one of two ways:
+  * a committed go.work file
+  * a committed recommended.go.work.txt file, with go.work left out of git
+
+  When go.work is missing and recommended.go.work.txt exists, this action
+  copies recommended.go.work.txt to go.work. A committed go.work wins when
+  both files exist. With neither file, the action does nothing.
+
+  Run it right after checkout, before any go command and before
+  detect-go-monorepo or detect-go-version.
+
+  The copy is an untracked file. Do not commit it: remove go.work and go.work.sum
+  before any step that commits the working tree, when source is "recommended".
+
+  Requires: git checkout
+
+author: go-openapi
+
+inputs:
+  working-directory:
+    description: |
+      The folder holding go.work or recommended.go.work.txt, usually the repo root.
+    default: '.'
+    required: false
+
+outputs:
+  source:
+    description: |
+      Where the go.work file comes from:
+      * "committed": go.work was already present
+      * "recommended": go.work was copied from recommended.go.work.txt
+      * "none": no workspace file was found
+
+      The same value is exported to later steps of the job as GO_WORK_SOURCE.
+    value: ${{ steps.setup-go-work.outputs.source }}
+
+runs:
+  using: composite
+  steps:
+    -
+      name: Set up go.work
+      id: setup-go-work
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: |
+        recommended="recommended.go.work.txt"
+
+        if [[ -f go.work ]] ; then
+          go_work_source="committed"
+          if [[ -f "${recommended}" ]] ; then
+            echo "::warning title=go.work::Both go.work and ${recommended} exist: using go.work"
+          fi
+        elif [[ -f "${recommended}" ]] ; then
+          cp "${recommended}" go.work
+          go_work_source="recommended"
+        else
+          go_work_source="none"
+        fi
+
+        echo "source=${go_work_source}" >> "${GITHUB_OUTPUT}"
+        echo "GO_WORK_SOURCE=${go_work_source}" >> "${GITHUB_ENV}"
+        echo "::notice title=go.work source::${go_work_source}"
+
+branding:
+  icon: 'package'
+  color: 'green'

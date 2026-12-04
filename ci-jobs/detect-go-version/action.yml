@@ -10,7 +10,8 @@ description: |
   At this moment, the detected feature is the ability to run tests
   with the "go test work" command, which is convenient for mono-repos.
 
-  Requires: go setup, git checkout
+  Requires: go setup, git checkout, then setup-go-work
+  (a mono-repo without a go.work file is detected as a single module).
 
 author: go-openapi
 
@@ -24,7 +25,8 @@ outputs:
 
   is-gotestwork-supported:
     description: |
-      Tells if go test work is available (e.g. go1.25 and go.work exists)
+      Tells if go test work is available (e.g. go1.25 and go.work exists).
+      Run setup-go-work first to create go.work from recommended.go.work.txt.
     value: ${{ steps.detect-go-version.outputs.gotestwork }}
 
 runs:

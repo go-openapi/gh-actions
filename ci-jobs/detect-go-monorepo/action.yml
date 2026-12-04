@@ -8,7 +8,8 @@ description: |
   and outputs the list of modules with their location with various
   formats (JSON, bash-compatible list).
 
-  Requires: go setup, git checkout
+  Requires: go setup, git checkout, then setup-go-work
+  (a mono-repo without a go.work file is detected as a single module).
 
 author: go-openapi
 

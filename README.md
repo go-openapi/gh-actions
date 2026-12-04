@@ -167,6 +167,58 @@ jobs:
 
 **Background:** This action was created to solve the security issue identified in [ci-workflows#43](https://github.com/go-openapi/ci-workflows/pull/43). Using `secrets[inputs.secret-name]` causes GitHub Actions to expose ALL organization and repository secrets to the workflow runner. This action requires secrets to be passed as actual values, ensuring only explicitly named secrets are accessible.
 
+### setup-go-work
+
+This action sets up the `go.work` file of a go mono-repo.
+
+A mono-repo declares its modules in one of two ways:
+
+* a committed `go.work` file
+* a committed `recommended.go.work.txt` file at the repo root, with `go.work` and `go.work.sum` in `.gitignore`
+
+When `go.work` is missing and `recommended.go.work.txt` exists, the action copies `recommended.go.work.txt` to `go.work`.
+A committed `go.work` wins when both files exist. With neither file, the action does nothing.
+
+Run it right after checkout, before any go command and before `detect-go-monorepo` or `detect-go-version`.
+
+The copy is an untracked file. If a later step commits the working tree (e.g. `peter-evans/create-pull-request`),
+remove `go.work` and `go.work.sum` first when `source` is `recommended`.
+
+Requires: git checkout
+
+```yaml
+inputs:
+  working-directory:
+    description: |
+      The folder holding go.work or recommended.go.work.txt, usually the repo root.
+    default: '.'
+
+outputs:
+  source:
+    description: |
+      Where the go.work file comes from:
+      * "committed": go.work was already present
+      * "recommended": go.work was copied from recommended.go.work.txt
+      * "none": no workspace file was found
+
+      The same value is exported to later steps of the job as GO_WORK_SOURCE.
+```
+
+**Usage example**
+
+```yaml
+    steps:
+      -
+        uses: actions/checkout@v6
+      -
+        name: Set up go.work
+        uses: go-openapi/gh-actions/ci-jobs/setup-go-work@master # v1.5.0
+      -
+        name: Detect go mono-repo
+        id: detect-monorepo
+        uses: go-openapi/gh-actions/ci-jobs/detect-go-monorepo@master # v1.5.0
+```
+
 ### detect-go-monorepo
 
 This action detects the presence of multiple go modules in a git repo (i.e. a go mono-repo).
@@ -174,7 +226,8 @@ This action detects the presence of multiple go modules in a git repo (i.e. a go
 It returns a `is-monorepo` indicator and several ways to iterate over modules
 (by module import name, by folder, as JSON - e.g. for matrix jobs -, as bash-compatible lists).
 
-Requires: go setup, git checkout
+Requires: go setup, git checkout, then [setup-go-work](#setup-go-work)
+(a mono-repo without a `go.work` file is detected as a single module).
 
 ```yaml
 outputs:
@@ -251,9 +304,12 @@ jobs:
           cache: true
           cache-dependency-path: '**/go.sum'
       -
+        name: Set up go.work
+        uses: go-openapi/gh-actions/ci-jobs/setup-go-work@master # v1.5.0
+      -
         name: Detect go mono-repo
         id: detect-monorepo
-        uses: go-openapi/gh-actions/ci-jobs/detect-go-monorepo@master # v1.4.0
+        uses: go-openapi/gh-actions/ci-jobs/detect-go-monorepo@master # v1.5.0
       -
         name: golangci-lint
         if: ${{ steps.detect-monorepo.outputs.is-monorepo != 'true' }}
@@ -289,7 +345,8 @@ that are not available in all instances of a matrix job spanning over multiple g
 At this moment, we are mostly interested about the possibility to run a simplified test script
 using `go test work`.
 
-Requires: go setup, git checkout
+Requires: go setup, git checkout, then [setup-go-work](#setup-go-work)
+(a mono-repo without a `go.work` file is detected as a single module).
 
 ```yaml
 outputs:
@@ -328,9 +385,12 @@ jobs:
           cache: true
           cache-dependency-path: '**/go.sum'
       -
+        name: Set up go.work
+        uses: go-openapi/gh-actions/ci-jobs/setup-go-work@master # v1.5.0
+      -
         name: Detect go version capabilities
         id: detect-go-version
-        uses: go-openapi/gh-actions/ci-jobs/detect-go-version@master # v1.4.0
+        uses: go-openapi/gh-actions/ci-jobs/detect-go-version@master # v1.5.0
       -
         name: Install gotestsum
         uses: go-openapi/gh-actions/install/gotestsum@eb161ed408645b24aaf6120cd5e4a893cf2c0af2 # v1.3.1
