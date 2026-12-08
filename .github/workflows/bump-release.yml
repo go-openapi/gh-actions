@@ -58,7 +58,7 @@ jobs:
           fetch-depth: 0
       -
         name: install svu
-        uses: go-openapi/gh-actions/install/svu@881dc7c1926979d3fa965c61ed42414ad2e70309 # v1.4.23
+        uses: go-openapi/gh-actions/install/svu@7668cf11fc8d478a9a91d4039cdf9d26f98981d8 # v1.5.0
       -
         name: Bump release
         id: bump-release
