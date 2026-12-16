@@ -94,6 +94,7 @@ runs:
         if [[ "${OS}" != 'windows' ]] ; then
           (cd "${DOWNLOAD_DIR}" && tar xf "artifact${ARCHIVE_FORMAT}" "${TOOL}" && rm -f "artifact${ARCHIVE_FORMAT}")
         else
+          choco install unzip
           TOOL="${TOOL}.exe"
           (cd "${DOWNLOAD_DIR}" && unzip "artifact${ARCHIVE_FORMAT}" "${TOOL}" && rm -f "artifact${ARCHIVE_FORMAT}")
         fi
