@@ -32,9 +32,9 @@ jobs:
       contents: read
     steps:
       -
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@v7.0.1
       -
-        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        uses: actions/setup-go@v7.1.0
         with:
           go-version: stable
           check-latest: true
@@ -58,14 +58,14 @@ jobs:
           echo "::notice title=Version:${VERSION}"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
       -
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@v7.0.1
         with:
           repository: ${{ matrix.github_repo }}
           ref: ${{ steps.resolve-version.outputs.version }}
           path: tools/${{ matrix.tool }}
       -
         name: Vulnerability scan by trivy
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: repo
           format: table
@@ -74,7 +74,7 @@ jobs:
       -
         name: Vulnerability scan by govulncheck
         id: govulncheck
-        uses: golang/govulncheck-action@032d45514ae346b1db93c04b0c90b841c370344f # v1.1.0
+        uses: golang/govulncheck-action@v1.1.0
         with:
           repo-checkout: false
           output-format: text

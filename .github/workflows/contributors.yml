@@ -21,10 +21,10 @@ jobs:
     steps:
     -
       name: Checkout repository
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      uses: actions/checkout@v7.0.1
     -
       name: Identify all-time contributors to this repository
-      uses: github/contributors@6bab24b098e0b692d679d59f97d73b9297c96c18 # v2.0.21
+      uses: github-community-projects/contributors@v2.0.21
       env:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         REPOSITORY:  ${{ github.repository }}
@@ -36,14 +36,14 @@ jobs:
         mv contributors.md CONTRIBUTORS.md
     -
       name: Switch to go-openapi bot user
-      uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+      uses: actions/create-github-app-token@v3.4.0
       id: app-token
       with:
         app-id: ${{ secrets.CI_BOT_APP_ID }}
         private-key: ${{ secrets.CI_BOT_APP_PRIVATE_KEY }}
     -
       name: Import GPG key
-      uses: crazy-max/ghaction-import-gpg@a5df6135843fedd691afbe38f541d68ee155b7fb # v7.1.0
+      uses: crazy-max/ghaction-import-gpg@v7.1.0
       with:
         gpg_private_key: ${{ secrets.CI_BOT_GPG_PRIVATE_KEY }}
         passphrase: ${{ secrets.CI_BOT_GPG_PASSPHRASE }}
@@ -54,7 +54,7 @@ jobs:
     -
       name: Create a PR
       id: create-pull-request
-      uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
+      uses: peter-evans/create-pull-request@v8.1.4
       with:
         commit-message: "doc: updated contributors file"
         branch: doc/contributors-bot
