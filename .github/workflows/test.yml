@@ -20,11 +20,11 @@ jobs:
     steps:
       -
         name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@v7.0.1
       -
         name: actionlint
         id: actionlint
-        uses: raven-actions/actionlint@b2c081142d48083ced1b35912160cab58b91b816 # v2.3.0
+        uses: raven-actions/actionlint@v2.3.0
         with:
           cache: true
           pyflakes: false
@@ -57,7 +57,7 @@ jobs:
     steps:
       - 
         name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@v7.0.1
       -
         name: Run install-all action
         id: test-action
