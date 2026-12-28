@@ -40,7 +40,7 @@ runs:
   steps:
     -
       name: install svu
-      uses: go-openapi/gh-actions/install/svu@b957e179672bff2e8288063356a5e0792d8e1b57
+      uses: go-openapi/gh-actions/install/svu@b78f9576eb704bdd15f37fd06bd874c648b21b46
     -
       name: Bump release
       id: bump-release
